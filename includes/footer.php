@@ -48,8 +48,8 @@
                 <a href="<?= SITE_URL ?>/#ceo">
                     <i class="fas fa-user-tie"></i> About the CEO
                 </a>
-                <a href="https://yourportfolio.com" target="_blank">
-                    <i class="fas fa-code"></i> Website Developer
+                <a href="https://silver-genie-33051a.netlify.app" target="_blank">
+                    <i class="fas fa-code"></i> About Developer
                 </a>
             </div>
 

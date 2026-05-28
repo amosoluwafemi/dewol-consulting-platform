@@ -25,12 +25,27 @@ if ($conn->connect_error) {
     ");
 }
 
-// Set character set to utf8mb4
-$conn->set_charset("utf8mb4");
+    // Set character set to utf8mb4
+    $conn->set_charset("utf8mb4");
 
-// Define Site Settings
-define('SITE_NAME', 'Dewol Consulting Limited');
-define('SITE_URL', 'http://localhost/dewol');
-define('SITE_EMAIL', 'info@dewolconsulting.com');
+    // Define Site Settings
+    define('SITE_NAME', 'Dewol Consulting Limited');
+    define('SITE_URL', 'http://localhost/dewol');
+    define('SITE_EMAIL', 'info@dewolconsulting.com');
+    // Global WhatsApp number formatter
+    function formatWA($number) {
+        if(empty($number)) return '';
+        $number = trim($number);
+        $number = preg_replace('/[\s\-\(\)]+/', '', $number); // remove spaces, dashes, brackets
+        $number = ltrim($number, '+');                         // remove leading +
 
+        // Already has country code 234
+        if(substr($number, 0, 3) === '234') return $number;
+
+        // Starts with 0 — Nigerian local format
+        if(substr($number, 0, 1) === '0') return '234' . substr($number, 1);
+
+        // Already international without +
+        return $number;
+    }
 ?>

@@ -54,7 +54,7 @@ $page_title = 'D-Wol Table Water';
             <div class="product-card">
                 <div class="product-icon">🛍️</div>
                 <h3>Sachet Water</h3>
-                <p class="product-price">₦600 <span>/ bag (20 sachets)</span></p>
+                <p class="product-price">20 sachets<span>/ bag </span></p>
                 <p>Pure, clean and hygienic sachet water. Perfect for homes, offices and events. Minimum order is 1 bag.</p>
                 <div class="product-tags">
                     <span><i class="fas fa-check"></i> NAFDAC Approved</span>
@@ -65,7 +65,7 @@ $page_title = 'D-Wol Table Water';
             <div class="product-card">
                 <div class="product-icon">🍶</div>
                 <h3>Bottle Water</h3>
-                <p class="product-price">₦1200 <span>/ pack (12 bottles)</span></p>
+                <p class="product-price">12 bottles<span>/ pack</span></p>
                 <p>Premium bottled water in elegant packaging. Great for offices, lounges, events and personal use.</p>
                 <div class="product-tags">
                     <span><i class="fas fa-check"></i> NAFDAC Approved</span>

@@ -241,7 +241,7 @@ $page_title = 'Superadmin Panel';
                                     <option value="homes">D-Wol Homes</option>
                                     <option value="water">D-Wol Table Water</option>
                                     <option value="fanzone">Fanzone Spot & Lounge</option>
-                                    <option value="realestate">D-Wol Real Estate</option>
+                                    <option value="realestate">DeWol Properties</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -356,8 +356,6 @@ $page_title = 'Superadmin Panel';
             </div>
         </section>
 
-        </section>
+        <?php include '../includes/footer.php'; ?>
     </div><!-- end dashboard-main -->
 </div><!-- end dashboard-layout -->
-
-<?php include '../includes/footer.php'; ?>

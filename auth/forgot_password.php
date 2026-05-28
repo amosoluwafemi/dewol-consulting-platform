@@ -53,10 +53,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_reset'])) {
                     Or copy this link: ' . $reset_link . '
                 </p>';
 
-            if (sendEmail($email, $user['full_name'], $subject, $body)) {
-                $success = "Password reset link sent! Check your email inbox (and spam folder).";
+            $send_result = sendEmail($email, $user['full_name'], $subject, $body);
+            if ($send_result === true) {
+                $success = "Password reset link sent! Check your email inbox.";
             } else {
-                $error = "Could not send email. Please try again or contact support.";
+                $error = "Mail error: " . $send_result; // Show exact error
             }
         }
     }
@@ -78,34 +79,34 @@ $page_title = 'Forgot Password';
                     <p>Enter your email and we'll send you a reset link</p>
                 </div>
 
-                <?php if($success): ?>
+                <?php if ($success): ?>
                     <div class="alert alert-success">
                         <i class="fas fa-check-circle"></i> <?= $success ?>
                     </div>
                 <?php endif; ?>
 
-                <?php if($error): ?>
+                <?php if ($error): ?>
                     <div class="alert alert-error">
                         <i class="fas fa-exclamation-circle"></i> <?= $error ?>
                     </div>
                 <?php endif; ?>
 
-                <?php if(!$success): ?>
-                <form method="POST" action="">
-                    <div class="form-group">
-                        <label><i class="fas fa-envelope"></i> Email Address</label>
-                        <input type="email" name="email"
-                            placeholder="Enter your registered email address"
-                            value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>"
-                            required>
-                    </div>
-                    <button type="submit" name="send_reset" class="btn btn-green" style="width:100%; padding:14px;">
-                        <i class="fas fa-paper-plane"></i> Send Reset Link
-                    </button>
-                    <p class="auth-switch">
-                        Remember your password? <a href="login.php">Login here</a>
-                    </p>
-                </form>
+                <?php if (!$success): ?>
+                    <form method="POST" action="">
+                        <div class="form-group">
+                            <label><i class="fas fa-envelope"></i> Email Address</label>
+                            <input type="email" name="email"
+                                placeholder="Enter your registered email address"
+                                value="<?= isset($_POST['email']) ? htmlspecialchars($_POST['email']) : '' ?>"
+                                required>
+                        </div>
+                        <button type="submit" name="send_reset" class="btn btn-green" style="width:100%; padding:14px;">
+                            <i class="fas fa-paper-plane"></i> Send Reset Link
+                        </button>
+                        <p class="auth-switch">
+                            Remember your password? <a href="login.php">Login here</a>
+                        </p>
+                    </form>
                 <?php endif; ?>
             </div>
 

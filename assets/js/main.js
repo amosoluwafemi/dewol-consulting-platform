@@ -1,22 +1,35 @@
 // ===== MOBILE MENU TOGGLE =====
 function toggleMenu() {
-    const menu = document.getElementById('navbarMenu');
+    const menu      = document.getElementById('navbarMenu');
     const hamburger = document.getElementById('hamburger');
+
+    // Close sidebar if open
+    const sidebar = document.getElementById('dashboardSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (sidebar && sidebar.classList.contains('mobile-open')) {
+        sidebar.classList.remove('mobile-open');
+        if (overlay) overlay.classList.remove('show');
+    }
+
     menu.classList.toggle('active');
     hamburger.classList.toggle('active');
+
+    // Prevent body scroll when menu open
+    document.body.style.overflow = menu.classList.contains('active') ? 'hidden' : '';
 }
 
-// Close menu when a link is clicked on mobile
-document.addEventListener('DOMContentLoaded', function () {
-    const navLinks = document.querySelectorAll('.navbar-menu a');
-    navLinks.forEach(link => {
-        link.addEventListener('click', () => {
-            document.getElementById('navbarMenu').classList.remove('active');
-            document.getElementById('hamburger').classList.remove('active');
-        });
-    });
-});
+// Close menu when clicking outside
+document.addEventListener('click', function(e) {
+    const menu      = document.getElementById('navbarMenu');
+    const hamburger = document.getElementById('hamburger');
+    const navbar    = document.querySelector('.navbar');
 
+    if (menu && menu.classList.contains('active') && navbar && !navbar.contains(e.target)) {
+        menu.classList.remove('active');
+        if (hamburger) hamburger.classList.remove('active');
+        document.body.style.overflow = '';
+    }
+});
 // ===== STICKY HEADER SHADOW =====
 window.addEventListener('scroll', function () {
     const header = document.querySelector('header');
@@ -108,16 +121,17 @@ function copyAccount(number) {
 
 // ===== WATER ORDER - CALCULATE TOTAL =====
 function calculateWaterTotal() {
-    const sachetQty    = parseInt(document.getElementById('sachet_qty').value) || 0;
-    const bottleQty    = parseInt(document.getElementById('bottle_qty').value) || 0;
-    const sachet_price = 600;
-    const bottle_price = 1000;
+    const sachetQty = parseInt(document.getElementById('sachet_qty').value) || 0;
+    const bottleQty = parseInt(document.getElementById('bottle_qty').value) || 0;
 
-    const sachetTotal = sachetQty * sachet_price;
-    const bottleTotal = bottleQty * bottle_price;
+    // Get prices from hidden inputs set by PHP
+    const sachetPrice = parseInt(document.getElementById('sachet_price_val')?.value) || 600;
+    const bottlePrice = parseInt(document.getElementById('bottle_price_val')?.value) || 1200;
+
+    const sachetTotal = sachetQty * sachetPrice;
+    const bottleTotal = bottleQty * bottlePrice;
     const grandTotal  = sachetTotal + bottleTotal;
-
-    const summary = document.getElementById('water_summary');
+    const summary     = document.getElementById('water_summary');
 
     if (sachetQty > 0 || bottleQty > 0) {
         document.getElementById('sachet_total').textContent = '₦' + sachetTotal.toLocaleString();
@@ -527,38 +541,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (confirmed) window.location.href = link.href;
         });
     });
-});
-
-// ===== INJECT QUICK ACTION LINKS =====
-document.addEventListener('DOMContentLoaded', function () {
-    const header = document.querySelector('.dashboard-header');
-    if (!header) return;
-
-    const path = window.location.pathname;
-
-    if (path.includes('/admin/') && !path.includes('accounts')) {
-        const div = document.createElement('div');
-        div.classList.add('quick-actions');
-        div.style.marginTop = '15px';
-        div.innerHTML = `
-            <a href="/admin/accounts.php" class="quick-action-btn">
-                <i class="fas fa-university"></i> Manage Payment Accounts
-            </a>
-        `;
-        header.after(div);
-    }
-
-    if (path.includes('/water/manager')) {
-        const div = document.createElement('div');
-        div.classList.add('quick-actions');
-        div.style.marginTop = '15px';
-        div.innerHTML = `
-            <a href="/water/stock.php" class="quick-action-btn">
-                <i class="fas fa-boxes"></i> Manage Stock Status
-            </a>
-        `;
-        header.after(div);
-    }
 });
 
 // ===== HERO BACKGROUND SLIDESHOW =====
@@ -1000,33 +982,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// ===== INJECT QUICK LINKS IN SUPERADMIN PANEL =====
-document.addEventListener('DOMContentLoaded', function () {
-    const path = window.location.pathname;
-    if (!path.includes('/admin/') || path.includes('charts') || path.includes('accounts') || path.includes('managers') || path.includes('customers')) return;
-
-    const existing = document.querySelector('.quick-actions');
-    if (existing) {
-        const chartLink = document.createElement('a');
-        chartLink.href      = '/dewol/admin/charts.php';
-        chartLink.className = 'quick-action-btn';
-        chartLink.innerHTML = '<i class="fas fa-chart-bar"></i> View Charts & Analytics';
-        existing.appendChild(chartLink);
-
-        const customerLink = document.createElement('a');
-        customerLink.href      = '/dewol/admin/customers_activity.php';
-        customerLink.className = 'quick-action-btn';
-        customerLink.innerHTML = '<i class="fas fa-trophy"></i> Customer Activities';
-        existing.appendChild(customerLink);
-
-        const birthdayLink = document.createElement('a');
-        birthdayLink.href      = '/dewol/admin/birthdays.php';
-        birthdayLink.className = 'quick-action-btn';
-        birthdayLink.innerHTML = '<i class="fas fa-birthday-cake"></i> Customer Birthdays';
-        existing.appendChild(birthdayLink);
-    }
-});
-
 // ===== INJECT PRINT RECEIPT BUTTONS IN MANAGER TABLES =====
 document.addEventListener('DOMContentLoaded', function () {
     const path = window.location.pathname;
@@ -1276,32 +1231,6 @@ function adjustStock(btn, direction) {
     if (current < 0) current = 0;
     input.value = current;
 }
-
-// ===== INJECT STOCK MANAGER LINK IN FANZONE MANAGER =====
-document.addEventListener('DOMContentLoaded', function () {
-    const path = window.location.pathname;
-    if (!path.includes('/fanzone/manager')) return;
-
-    const header   = document.querySelector('.dashboard-header');
-    if (!header) return;
-
-    const existing = document.querySelector('.quick-actions');
-    if (existing) {
-        const stockLink     = document.createElement('a');
-        stockLink.href      = '/fanzone/stock.php';
-        stockLink.className = 'quick-action-btn';
-        stockLink.innerHTML = '<i class="fas fa-boxes"></i> Manage Stock';
-        existing.appendChild(stockLink);
-        return;
-    }
-
-    const div = document.createElement('div');
-    div.classList.add('quick-actions');
-    div.style.marginTop = '15px';
-    div.innerHTML = `<a href="/fanzone/stock.php" class="quick-action-btn"><i class="fas fa-boxes"></i> Manage Stock</a>`;
-    header.after(div);
-});
-
 // ===== NOTE MODAL =====
 function openNoteModal(managerId, managerName) {
     const overlay = document.getElementById('noteOverlay');
@@ -1336,21 +1265,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (confirmed) window.location.href = link.href;
         });
     });
-});
-
-// ===== INJECT MANAGER INSIGHTS LINK IN SUPERADMIN =====
-document.addEventListener('DOMContentLoaded', function () {
-    const path = window.location.pathname;
-    if (!path.includes('/admin/') || path.includes('managers') || path.includes('charts') || path.includes('accounts')) return;
-
-    const existing = document.querySelector('.quick-actions');
-    if (existing) {
-        const link     = document.createElement('a');
-        link.href      = '/admin/managers.php';
-        link.className = 'quick-action-btn';
-        link.innerHTML = '<i class="fas fa-user-tie"></i> Manager Insights';
-        existing.appendChild(link);
-    }
 });
 
 // ===== INJECT NAVBAR ACTIONS INTO MOBILE MENU =====
@@ -1481,66 +1395,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 });
 
-// ===== INJECT EXPENSES LINK IN MANAGER DASHBOARDS =====
-document.addEventListener('DOMContentLoaded', function () {
-    const path      = window.location.pathname;
-    const isManager = path.includes('/manager') && !path.includes('update_') && !path.includes('get_ids');
-    if (!isManager) return;
-
-    const header   = document.querySelector('.dashboard-header');
-    if (!header) return;
-
-    const existing = document.querySelector('.quick-actions');
-    if (existing) {
-        const expLink     = document.createElement('a');
-        expLink.href      = '/dewol/includes/expenses.php';
-        expLink.className = 'quick-action-btn';
-        expLink.innerHTML = '<i class="fas fa-receipt"></i> Daily Expenses';
-        existing.appendChild(expLink);
-        return;
-    }
-
-    const div = document.createElement('div');
-    div.classList.add('quick-actions');
-    div.style.marginTop = '15px';
-    div.innerHTML = `<a href="/dewol/includes/expenses.php" class="quick-action-btn"><i class="fas fa-receipt"></i> Daily Expenses</a>`;
-    header.after(div);
-});
-
-// ===== INJECT EXPENSES LINK IN SUPERADMIN =====
-document.addEventListener('DOMContentLoaded', function () {
-    const path = window.location.pathname;
-    if (!path.includes('/admin/') || path.includes('charts') || path.includes('accounts') ||
-        path.includes('managers') || path.includes('customers') || path.includes('birthdays') ||
-        path.includes('expenses')) return;
-
-    const existing = document.querySelector('.quick-actions');
-    if (existing) {
-        const expLink     = document.createElement('a');
-        expLink.href      = '/dewol/admin/expenses.php';
-        expLink.className = 'quick-action-btn';
-        expLink.innerHTML = '<i class="fas fa-receipt"></i> View All Expenses';
-        existing.appendChild(expLink);
-    }
-});
-
-// ===== INJECT RATINGS LINK IN SUPERADMIN =====
-document.addEventListener('DOMContentLoaded', function () {
-    const path = window.location.pathname;
-    if (!path.includes('/admin/') || path.includes('charts') || path.includes('accounts') ||
-        path.includes('managers') || path.includes('customers') || path.includes('birthdays') ||
-        path.includes('expenses') || path.includes('ratings')) return;
-
-    const existing = document.querySelector('.quick-actions');
-    if (existing) {
-        const ratingLink     = document.createElement('a');
-        ratingLink.href      = '/dewol/admin/ratings.php';
-        ratingLink.className = 'quick-action-btn';
-        ratingLink.innerHTML = '<i class="fas fa-star"></i> Customer Ratings';
-        existing.appendChild(ratingLink);
-    }
-});
-
 // ===== STAR RATING LABELS =====
 document.addEventListener('DOMContentLoaded', function () {
     const labels  = { 1: '⭐ Poor', 2: '⭐⭐ Fair', 3: '⭐⭐⭐ Good', 4: '⭐⭐⭐⭐ Very Good', 5: '⭐⭐⭐⭐⭐ Excellent!' };
@@ -1558,18 +1412,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // ===== DASHBOARD SIDEBAR =====
 (function () {
+
     window.toggleSidebar = function () {
         const sidebar = document.getElementById('dashboardSidebar');
         const main    = document.getElementById('dashboardMain');
         const icon    = document.getElementById('sidebarToggleIcon');
         if (!sidebar) return;
-        sidebar.classList.toggle('collapsed');
+
+        const isCollapsed = sidebar.classList.toggle('collapsed');
         if (main) main.classList.toggle('expanded');
-        if (sidebar.classList.contains('collapsed')) {
-            if (icon) { icon.classList.remove('fa-chevron-left'); icon.classList.add('fa-chevron-right'); }
+
+        if (isCollapsed) {
+            if (icon) { icon.classList.replace('fa-chevron-left', 'fa-chevron-right'); }
             localStorage.setItem('sidebar_collapsed', 'true');
         } else {
-            if (icon) { icon.classList.remove('fa-chevron-right'); icon.classList.add('fa-chevron-left'); }
+            if (icon) { icon.classList.replace('fa-chevron-right', 'fa-chevron-left'); }
             localStorage.setItem('sidebar_collapsed', 'false');
         }
     };
@@ -1589,20 +1446,22 @@ document.addEventListener('DOMContentLoaded', function () {
         if (overlay) overlay.classList.remove('show');
     };
 
+    // Restore state on page load
     document.addEventListener('DOMContentLoaded', function () {
         const sidebar = document.getElementById('dashboardSidebar');
         const main    = document.getElementById('dashboardMain');
         const icon    = document.getElementById('sidebarToggleIcon');
         if (!sidebar) return;
+
         const isCollapsed = localStorage.getItem('sidebar_collapsed') === 'true';
         if (isCollapsed) {
             sidebar.classList.add('collapsed');
             if (main) main.classList.add('expanded');
-            if (icon) { icon.classList.remove('fa-chevron-left'); icon.classList.add('fa-chevron-right'); }
+            if (icon) { icon.classList.replace('fa-chevron-left', 'fa-chevron-right'); }
         }
     });
-})();
 
+})();
 // ===== PROFILE PICTURE PREVIEW =====
 function previewProfilePic(input) {
     if (input.files && input.files[0]) {

@@ -205,8 +205,9 @@ $page_title = 'Home';
             <div class="ceo-image">
                 <img src="assets/images/ceo/ceo.jpg" alt="CEO of Dewol Consulting Limited">
                 <div class="ceo-social">
-                    <a href="#"><i class="fab fa-linkedin"></i></a>
-                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.linkedin.com/in/drwoleomogunsoye"><i class="fab fa-linkedin"></i></a>
+                    <a href="https://www.instagram.com/askdrwole"><i class="fab fa-instagram"></i></a>
+                    <a href="https://www.facebook.com/WoleOmogunsoye"><i class="fab fa-facebook"></i></a>
                 </div>
             </div>
             <div class="ceo-info">

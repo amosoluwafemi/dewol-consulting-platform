@@ -101,14 +101,23 @@ $page_title = 'My Profile';
 
 <section class="dashboard-section">
     <div class="container">
+        <?php
+        // Role-based back button
+        $back_links = [
+            'superadmin' => ['url' => SITE_URL . '/admin/',              'label' => 'Back to Admin Dashboard'],
+            'manager'    => ['url' => SITE_URL . '/' . ($_SESSION['subsidiary'] ?? '') . '/manager.php', 'label' => 'Back to My Dashboard'],
+            'customer'   => ['url' => SITE_URL,                          'label' => 'Back to Home'],
+        ];
+        $back = $back_links[$_SESSION['role']] ?? ['url' => SITE_URL, 'label' => 'Back to Home'];
+        ?>
 
         <div class="dashboard-header">
             <div>
                 <h2><i class="fas fa-user-circle"></i> My Profile</h2>
                 <p>Manage your personal information and password.</p>
             </div>
-            <a href="<?= SITE_URL ?>" class="btn btn-outline">
-                <i class="fas fa-arrow-left"></i> Back to Home
+            <a href="<?= $back['url'] ?>" class="btn btn-outline">
+                <i class="fas fa-arrow-left"></i> <?= $back['label'] ?>
             </a>
         </div>
 

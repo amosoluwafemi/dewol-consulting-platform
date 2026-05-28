@@ -1,4 +1,5 @@
 <?php
+
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
@@ -6,28 +7,22 @@ require_once __DIR__ . '/phpmailer/Exception.php';
 require_once __DIR__ . '/phpmailer/PHPMailer.php';
 require_once __DIR__ . '/phpmailer/SMTP.php';
 
-/**
- * Send email notification to customer
- */
-function sendEmail($to_email, $to_name, $subject, $body) {
+function sendEmail($to_email, $to_name, $subject, $body)
+{
     $mail = new PHPMailer(true);
-
     try {
-        // Server settings
         $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com'; // Change to your SMTP host
+        $mail->Host       = 'smtp.gmail.com';
         $mail->SMTPAuth   = true;
-        $mail->Username   = 'info@askdrwole.com'; // Your email
-        $mail->Password   = 'YOUR_EMAIL_APP_PASSWORD'; // Your app password
+        $mail->Username   = 'amosoluwafemi7@gmail.com'; // ✅ FIXED — was missing 7
+        $mail->Password   = 'nkyqlxfptcimzsnv';
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port       = 587;
 
-        // Recipients
-        $mail->setFrom('info@askdrwole.com', 'Dewol Consulting Limited');
+        $mail->setFrom('amosoluwafemi7@gmail.com', 'D-WOL Consulting Limited');
         $mail->addAddress($to_email, $to_name);
-        $mail->addReplyTo('info@askdrwole.com', 'Dewol Consulting Limited');
+        $mail->addReplyTo('info@askdrwole.com', 'D-WOL Consulting Limited');
 
-        // Content
         $mail->isHTML(true);
         $mail->Subject = $subject;
         $mail->Body    = emailTemplate($subject, $body, $to_name);
@@ -35,76 +30,57 @@ function sendEmail($to_email, $to_name, $subject, $body) {
 
         $mail->send();
         return true;
-
     } catch (Exception $e) {
-        error_log("Email error: " . $mail->ErrorInfo);
-        return false;
+        return $mail->ErrorInfo;
     }
 }
 
-/**
- * Beautiful email template
- */
-function emailTemplate($subject, $body, $name) {
+function emailTemplate($subject, $body, $name)
+{
     return '
     <!DOCTYPE html>
     <html>
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>' . $subject . '</title>
+        <title>' . htmlspecialchars($subject) . '</title>
     </head>
     <body style="margin:0; padding:0; background:#f5f5f5; font-family:Arial,sans-serif;">
-
-        <!-- Wrapper -->
         <table width="100%" cellpadding="0" cellspacing="0" style="background:#f5f5f5; padding:30px 0;">
         <tr><td align="center">
         <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px; width:100%;">
-
-            <!-- Header -->
             <tr>
-                <td style="background:linear-gradient(135deg,#ff6a00,#ee0979); padding:30px; text-align:center; border-radius:12px 12px 0 0;">
-                    <h1 style="color:white; margin:0; font-size:28px; font-weight:900; letter-spacing:2px;">DEWOL</h1>
-                    <p style="color:rgba(255,255,255,0.85); margin:5px 0 0; font-size:12px; letter-spacing:4px; text-transform:uppercase;">Consulting Limited</p>
+                <td style="background:linear-gradient(135deg,#EBB51D,#c99a10); padding:30px; text-align:center; border-radius:12px 12px 0 0;">
+                    <h1 style="color:#2C2D3B; margin:0; font-size:28px; font-weight:900; letter-spacing:2px;">D-WOL</h1>
+                    <p style="color:rgba(44,45,59,0.75); margin:5px 0 0; font-size:12px; letter-spacing:4px; text-transform:uppercase;">Consulting Limited</p>
                 </td>
             </tr>
-
-            <!-- Body -->
             <tr>
                 <td style="background:white; padding:40px 35px;">
-                    <p style="color:#333; font-size:16px; margin:0 0 20px;">Hello <strong>' . $name . '</strong>,</p>
+                    <p style="color:#333; font-size:16px; margin:0 0 20px;">Hello <strong>' . htmlspecialchars($name) . '</strong>,</p>
                     ' . $body . '
                     <br>
-                    <p style="color:#666; font-size:14px; margin:20px 0 0;">Best regards,<br><strong style="color:#1a7a1a;">Dewol Consulting Limited</strong></p>
+                    <p style="color:#666; font-size:14px; margin:20px 0 0;">Best regards,<br>
+                    <strong style="color:#EBB51D;">D-WOL Consulting Limited</strong></p>
                 </td>
             </tr>
-
-            <!-- Footer -->
             <tr>
-                <td style="background:#0a0a0a; padding:20px 35px; text-align:center; border-radius:0 0 12px 12px;">
+                <td style="background:#2C2D3B; padding:20px 35px; text-align:center; border-radius:0 0 12px 12px;">
                     <p style="color:#888; font-size:12px; margin:0;">
-                        © ' . date('Y') . ' Dewol Consulting Limited · Ile-Oluji, Ondo State, Nigeria 🇳🇬
+                        &copy; ' . date('Y') . ' D-WOL Consulting Limited &middot; Ile-Oluji, Ondo State, Nigeria &#127475;&#127468;
                     </p>
-                    <p style="color:#666; font-size:11px; margin:8px 0 0;">
-                        info@askdrwole.com
-                    </p>
+                    <p style="color:#666; font-size:11px; margin:8px 0 0;">info@d-wolconsulting.com.ng</p>
                 </td>
             </tr>
-
         </table>
         </td></tr>
         </table>
-
     </body>
     </html>';
 }
 
-/**
- * Send order confirmation email
- */
-function sendOrderConfirmation($conn, $order_id, $type) {
-    require_once __DIR__ . '/db.php';
-
+function sendOrderConfirmation($conn, $order_id, $type)
+{
     if ($type === 'water') {
         $order = $conn->query("
             SELECT o.*, u.full_name, u.email
@@ -112,14 +88,13 @@ function sendOrderConfirmation($conn, $order_id, $type) {
             JOIN users u ON u.id = o.customer_id
             WHERE o.id = $order_id
         ")->fetch_assoc();
-
         if (!$order) return;
 
-        $subject = '✅ Water Order Confirmed — Dewol Table Water';
+        $subject = '✅ Water Order Confirmed — D-WOL Table Water';
         $body    = '
-            <div style="background:#d4edda; border-left:4px solid #1a7a1a; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
-                <h3 style="color:#155724; margin:0 0 5px;">Your water order has been confirmed! 💧</h3>
-                <p style="color:#155724; margin:0; font-size:14px;">We are processing your order and will deliver shortly.</p>
+            <div style="background:#fff8e1; border-left:4px solid #EBB51D; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
+                <h3 style="color:#7a5c00; margin:0 0 5px;">Your water order has been confirmed! 💧</h3>
+                <p style="color:#7a5c00; margin:0; font-size:14px;">We are processing your order and will deliver shortly.</p>
             </div>
             <table width="100%" style="border-collapse:collapse; font-size:14px;">
                 <tr style="background:#f9f9f9;">
@@ -140,12 +115,10 @@ function sendOrderConfirmation($conn, $order_id, $type) {
                 </tr>
                 <tr style="background:#f9f9f9;">
                     <td style="padding:10px 15px; border:1px solid #eee; font-weight:bold;">Total Amount</td>
-                    <td style="padding:10px 15px; border:1px solid #eee; color:#1a7a1a; font-weight:bold;">₦' . number_format($order['total_amount'], 0) . '</td>
+                    <td style="padding:10px 15px; border:1px solid #eee; color:#EBB51D; font-weight:bold;">&#8358;' . number_format($order['total_amount'], 0) . '</td>
                 </tr>
             </table>
-            <p style="font-size:14px; color:#666; margin-top:20px;">
-                Thank you for choosing D-Wol Table Water! 🙏
-            </p>';
+            <p style="font-size:14px; color:#666; margin-top:20px;">Thank you for choosing D-WOL Table Water! 🙏</p>';
 
         sendEmail($order['email'], $order['full_name'], $subject, $body);
 
@@ -156,14 +129,13 @@ function sendOrderConfirmation($conn, $order_id, $type) {
             JOIN users u ON u.id = r.customer_id
             WHERE r.id = $order_id
         ")->fetch_assoc();
-
         if (!$reservation) return;
 
-        $subject = '✅ Flat Reservation Confirmed — D-Wol Homes';
+        $subject = '✅ Flat Reservation Confirmed — D-WOL Homes';
         $body    = '
-            <div style="background:#d4edda; border-left:4px solid #1a7a1a; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
-                <h3 style="color:#155724; margin:0 0 5px;">Your flat reservation has been confirmed! 🏠</h3>
-                <p style="color:#155724; margin:0; font-size:14px;">We look forward to hosting you at D-Wol Homes!</p>
+            <div style="background:#fff8e1; border-left:4px solid #EBB51D; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
+                <h3 style="color:#7a5c00; margin:0 0 5px;">Your flat reservation has been confirmed! 🏠</h3>
+                <p style="color:#7a5c00; margin:0; font-size:14px;">We look forward to hosting you at D-WOL Homes!</p>
             </div>
             <table width="100%" style="border-collapse:collapse; font-size:14px;">
                 <tr style="background:#f9f9f9;">
@@ -175,11 +147,11 @@ function sendOrderConfirmation($conn, $order_id, $type) {
                     <td style="padding:10px 15px; border:1px solid #eee;">' . htmlspecialchars($reservation['flat_number']) . '</td>
                 </tr>
                 <tr style="background:#f9f9f9;">
-                    <td style="padding:10px 15px; border:1px solid #eee; font-weight:bold;">Check-in Date</td>
+                    <td style="padding:10px 15px; border:1px solid #eee; font-weight:bold;">Check-in</td>
                     <td style="padding:10px 15px; border:1px solid #eee;">' . date('d F Y', strtotime($reservation['checkin_date'])) . '</td>
                 </tr>
                 <tr>
-                    <td style="padding:10px 15px; border:1px solid #eee; font-weight:bold;">Check-out Date</td>
+                    <td style="padding:10px 15px; border:1px solid #eee; font-weight:bold;">Check-out</td>
                     <td style="padding:10px 15px; border:1px solid #eee;">' . date('d F Y', strtotime($reservation['checkout_date'])) . '</td>
                 </tr>
                 <tr style="background:#f9f9f9;">
@@ -188,12 +160,10 @@ function sendOrderConfirmation($conn, $order_id, $type) {
                 </tr>
                 <tr>
                     <td style="padding:10px 15px; border:1px solid #eee; font-weight:bold;">Total Amount</td>
-                    <td style="padding:10px 15px; border:1px solid #eee; color:#1a7a1a; font-weight:bold;">₦' . number_format($reservation['total_amount'], 0) . '</td>
+                    <td style="padding:10px 15px; border:1px solid #eee; color:#EBB51D; font-weight:bold;">&#8358;' . number_format($reservation['total_amount'], 0) . '</td>
                 </tr>
             </table>
-            <p style="font-size:14px; color:#666; margin-top:20px;">
-                Thank you for choosing D-Wol Homes! We look forward to your stay! 🙏
-            </p>';
+            <p style="font-size:14px; color:#666; margin-top:20px;">Thank you for choosing D-WOL Homes! 🙏</p>';
 
         sendEmail($reservation['email'], $reservation['full_name'], $subject, $body);
 
@@ -204,14 +174,13 @@ function sendOrderConfirmation($conn, $order_id, $type) {
             JOIN users u ON u.id = b.customer_id
             WHERE b.id = $order_id
         ")->fetch_assoc();
-
         if (!$booking) return;
 
-        $subject = '✅ Lounge Booking Confirmed — Fanzone Spot & Lounge';
+        $subject = '✅ Lounge Booking Confirmed — Fanzone Sport Lounge & Bar';
         $body    = '
-            <div style="background:#d4edda; border-left:4px solid #1a7a1a; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
-                <h3 style="color:#155724; margin:0 0 5px;">Your lounge booking has been approved! 🍽️</h3>
-                <p style="color:#155724; margin:0; font-size:14px;">We are excited to host you at Fanzone Spot & Lounge!</p>
+            <div style="background:#fff8e1; border-left:4px solid #EBB51D; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
+                <h3 style="color:#7a5c00; margin:0 0 5px;">Your lounge booking has been approved! 🍽️</h3>
+                <p style="color:#7a5c00; margin:0; font-size:14px;">We are excited to host you at Fanzone Spot & Lounge!</p>
             </div>
             <table width="100%" style="border-collapse:collapse; font-size:14px;">
                 <tr style="background:#f9f9f9;">
@@ -231,95 +200,62 @@ function sendOrderConfirmation($conn, $order_id, $type) {
                     <td style="padding:10px 15px; border:1px solid #eee;">' . date('h:i A', strtotime($booking['end_time'])) . '</td>
                 </tr>
             </table>
-            <p style="font-size:14px; color:#666; margin-top:20px;">
-                See you soon at Fanzone! 🎉
-            </p>';
+            <p style="font-size:14px; color:#666; margin-top:20px;">See you soon at Fanzone! 🎉</p>';
 
         sendEmail($booking['email'], $booking['full_name'], $subject, $body);
     }
 }
 
-/**
- * Send rejection email
- */
-function sendRejectionEmail($conn, $order_id, $type) {
+function sendRejectionEmail($conn, $order_id, $type)
+{
     $templates = [
-        'water' => [
-            'table'   => 'water_orders',
-            'join'    => 'water_orders o JOIN users u ON u.id = o.customer_id',
-            'subject' => '❌ Order Update — D-Wol Table Water',
-            'msg'     => 'Unfortunately your water order has been cancelled.',
-            'icon'    => '💧'
-        ],
-        'homes' => [
-            'table'   => 'homes_reservations',
-            'join'    => 'homes_reservations r JOIN users u ON u.id = r.customer_id',
-            'subject' => '❌ Reservation Update — D-Wol Homes',
-            'msg'     => 'Unfortunately your flat reservation could not be confirmed.',
-            'icon'    => '🏠'
-        ],
-        'fanzone' => [
-            'table'   => 'fanzone_bookings',
-            'join'    => 'fanzone_bookings b JOIN users u ON u.id = b.customer_id',
-            'subject' => '❌ Booking Update — Fanzone Spot & Lounge',
-            'msg'     => 'Unfortunately your lounge booking could not be approved.',
-            'icon'    => '🍽️'
-        ]
+        'water'    => ['join' => 'water_orders o JOIN users u ON u.id = o.customer_id',    'alias' => 'o', 'subject' => '❌ Order Update — D-WOL Table Water',        'msg' => 'Unfortunately your water order has been cancelled.',          'icon' => '💧'],
+        'homes'    => ['join' => 'homes_reservations r JOIN users u ON u.id = r.customer_id', 'alias' => 'r', 'subject' => '❌ Reservation Update — D-WOL Homes',         'msg' => 'Unfortunately your flat reservation could not be confirmed.', 'icon' => '🏠'],
+        'fanzone'  => ['join' => 'fanzone_bookings b JOIN users u ON u.id = b.customer_id',  'alias' => 'b', 'subject' => '❌ Booking Update — Fanzone Spot & Lounge',    'msg' => 'Unfortunately your lounge booking could not be approved.',    'icon' => '🍽️'],
     ];
 
-    $t      = $templates[$type] ?? null;
+    $t = $templates[$type] ?? null;
     if (!$t) return;
 
-    $alias  = substr($t['join'], 0, 1);
-    $result = $conn->query("SELECT u.full_name, u.email FROM {$t['join']} WHERE {$alias}.id = $order_id");
+    $result = $conn->query("SELECT u.full_name, u.email FROM {$t['join']} WHERE {$t['alias']}.id = $order_id");
     $data   = $result ? $result->fetch_assoc() : null;
     if (!$data) return;
 
     $body = '
-        <div style="background:#f8d7da; border-left:4px solid #dc3545; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
+        <div style="background:#fde8ea; border-left:4px solid #dc3545; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
             <h3 style="color:#721c24; margin:0 0 5px;">' . $t['icon'] . ' ' . $t['msg'] . '</h3>
             <p style="color:#721c24; margin:0; font-size:14px;">Please contact us on WhatsApp for more information.</p>
         </div>
-        <p style="font-size:14px; color:#666;">
-            We apologize for any inconvenience. Please feel free to try again or contact our team directly for assistance.
-        </p>
-        <p style="font-size:14px; color:#666; margin-top:15px;">
-            Thank you for your understanding. 🙏
-        </p>';
+        <p style="font-size:14px; color:#666;">We apologize for any inconvenience. Please feel free to try again or contact our team directly.</p>
+        <p style="font-size:14px; color:#666; margin-top:15px;">Thank you for your understanding. 🙏</p>';
 
     sendEmail($data['email'], $data['full_name'], $t['subject'], $body);
 }
 
-/**
- * Send delivery email
- */
-function sendDeliveryEmail($conn, $order_id) {
+function sendDeliveryEmail($conn, $order_id)
+{
     $order = $conn->query("
         SELECT o.*, u.full_name, u.email
         FROM water_orders o
         JOIN users u ON u.id = o.customer_id
         WHERE o.id = $order_id
     ")->fetch_assoc();
-
     if (!$order) return;
 
-    $subject = '🚚 Order Delivered — D-Wol Table Water';
+    $subject = '🚚 Order Delivered — D-WOL Table Water';
     $body    = '
         <div style="background:#d1ecf1; border-left:4px solid #17a2b8; padding:15px 20px; border-radius:8px; margin-bottom:20px;">
             <h3 style="color:#0c5460; margin:0 0 5px;">Your water order has been delivered! 🚚💧</h3>
-            <p style="color:#0c5460; margin:0; font-size:14px;">We hope you enjoy your D-Wol Table Water!</p>
+            <p style="color:#0c5460; margin:0; font-size:14px;">We hope you enjoy your D-WOL Table Water!</p>
         </div>
         <p style="font-size:14px; color:#666;">
             Your order of <strong>' . $order['sachet_quantity'] . ' bag(s) sachet</strong> and
-            <strong>' . $order['bottle_quantity'] . ' pack(s) bottle water</strong> has been successfully delivered to:
+            <strong>' . $order['bottle_quantity'] . ' pack(s) bottle water</strong> has been delivered to:
         </p>
         <p style="font-size:14px; color:#333; font-weight:bold; margin:10px 0;">
-            📍 ' . htmlspecialchars($order['delivery_location']) . '
+            &#128205; ' . htmlspecialchars($order['delivery_location']) . '
         </p>
-        <p style="font-size:14px; color:#666; margin-top:15px;">
-            Thank you for choosing D-Wol Table Water! Stay hydrated! 💧🙏
-        </p>';
+        <p style="font-size:14px; color:#666; margin-top:15px;">Thank you for choosing D-WOL Table Water! Stay hydrated! 💧🙏</p>';
 
     sendEmail($order['email'], $order['full_name'], $subject, $body);
 }
-?>
