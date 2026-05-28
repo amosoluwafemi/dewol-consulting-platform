@@ -9,19 +9,24 @@ require_once __DIR__ . '/phpmailer/SMTP.php';
 
 function sendEmail($to_email, $to_name, $subject, $body)
 {
+    // Load config if not already loaded
+    if(!defined('SMTP_HOST')) {
+        require_once __DIR__ . '/config.php';
+    }
+
     $mail = new PHPMailer(true);
     try {
         $mail->isSMTP();
-        $mail->Host       = 'smtp.gmail.com';
+        $mail->Host       = SMTP_HOST;
         $mail->SMTPAuth   = true;
-        $mail->Username   = 'amosoluwafemi7@gmail.com'; // ✅ FIXED — was missing 7
-        $mail->Password   = 'nkyqlxfptcimzsnv';
+        $mail->Username   = SMTP_USER;
+        $mail->Password   = SMTP_PASS;
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $mail->Port       = 587;
+        $mail->Port       = SMTP_PORT;
 
-        $mail->setFrom('amosoluwafemi7@gmail.com', 'D-WOL Consulting Limited');
+        $mail->setFrom(SMTP_FROM, SMTP_NAME);
         $mail->addAddress($to_email, $to_name);
-        $mail->addReplyTo('info@askdrwole.com', 'D-WOL Consulting Limited');
+        $mail->addReplyTo(SMTP_REPLY, SMTP_NAME);
 
         $mail->isHTML(true);
         $mail->Subject = $subject;

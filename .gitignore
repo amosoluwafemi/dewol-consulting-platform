@@ -1,0 +1,11 @@
+# Sensitive config - NEVER push to GitHub
+includes/config.php
+
+# Uploaded files
+assets/images/profiles/
+assets/images/receipts/
+
+# System files
+.DS_Store
+Thumbs.db
+*.log
